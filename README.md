@@ -20,7 +20,7 @@ ln -s ~/.replymeme/skill ~/.claude/skills/replymeme
 
 Then, in Claude Code: `/replymeme <link or pasted thread>`.
 
-For options, add a count of 3 or 5: `/replymeme 3 <thread>` gives three wildly different memes and asks which one you want. Set `REPLYMEME_COUNT=3` (or 5) to make that your default.
+For options, add a count of 3 or 5: `/replymeme 3 <thread>` gives three wildly different memes and asks which one you want. The first time you run it, it asks how many memes you want each time and remembers the answer in `~/.config/replymeme/count`. Say "always give me 5" to change it.
 
 ## What is in this repository
 

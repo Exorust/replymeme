@@ -18,11 +18,13 @@ The second command saves a PNG, copies it to the macOS clipboard and prints the 
 
 ## How many memes
 
-The count is 1, 3 or 5. Use the first of these that is set:
+The count is 1, 3 or 5. Use the first of these that applies:
 
-1. A number in the request: `/replymeme 3 <thread>`, "give me 5", "three options".
-2. The environment variable `REPLYMEME_COUNT` (the user's standing setting; they set it in their shell profile or in Claude Code's `env` settings).
-3. Otherwise 1.
+1. A number in the request: `/replymeme 3 <thread>`, "give me 5", "three options". This applies to this run only.
+2. The saved setting: run `cat ~/.config/replymeme/count 2>/dev/null`.
+3. No saved setting (first run): ask the user once, "How many memes do you want each time: 1, 3 or 5?", then save the answer with `mkdir -p ~/.config/replymeme && echo <n> > ~/.config/replymeme/count`. Tell them in one line that they can change it later by saying "always give me <n>". If the session cannot ask or the user does not answer, use 1 and do not save.
+
+When the user says "always give me <n>", "set the count to <n>" or similar, write the new number to the same file.
 
 Round any other number to the nearest of 1, 3 and 5.
 
