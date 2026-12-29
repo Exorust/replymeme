@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+.vercel
+LAUNCH.md
+launch/*
+!launch/demo-slack.png

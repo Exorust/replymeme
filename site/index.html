@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>replymeme: a Claude Code skill that replies only in memes</title>
+<meta name="description" content="replymeme reads a Slack, X or Discord thread and then generates a meme. No text reply. A free skill for Claude Code.">
+<meta property="og:title" content="replymeme: reply to any thread with one meme">
+<meta property="og:description" content="Reads the thread and then generates a meme. A free skill for Claude Code.">
+<meta property="og:image" content="https://api.memegen.link/images/drake/typing_a_thoughtful_reply/sending_one_meme.png?width=1200&height=630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;800&family=Lato:wght@400;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #2740E8;    /* page */
+  --ink: #0A0A0A;     /* outlines and text */
+  --paper: #FFFFFF;   /* chat window */
+  --yolk: #FFD93B;    /* the one action colour */
+  --haze: #E9ECFF;    /* quiet text on blue */
+  --line: #D9DCE8;    /* inactive tabs */
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--blue); color: var(--paper);
+  font: 400 1.0625rem/1.55 Figtree, system-ui, sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--yolk); outline-offset: 3px; }
+
+/* Holiday banner: one line that scrolls from right to left. */
+.ticker { background: var(--yolk); color: var(--ink); border-bottom: 3px solid var(--ink); overflow: hidden; font-weight: 800; }
+.ticker div { display: flex; width: max-content; animation: roll 150s linear infinite; }
+.ticker span { padding: .5rem 5rem; white-space: nowrap; }
+@keyframes roll { to { transform: translateX(-50%); } }
+
+/* Meme caption type: white capitals with a black outline, like the images. */
+.caption {
+  font-family: Anton, Impact, "Arial Narrow Bold", sans-serif;
+  font-weight: 400; text-transform: uppercase; letter-spacing: .01em; line-height: 1.02;
+  color: var(--paper);
+  -webkit-text-stroke: .09em var(--ink); paint-order: stroke fill;
+  text-shadow: .04em .05em 0 var(--ink);
+}
+
+header { padding: .75rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+header b { font: 400 1.5rem Anton, Impact, sans-serif; letter-spacing: .03em; }
+header span { display: flex; align-items: center; gap: .9rem; color: var(--haze); font-size: .9375rem; text-align: right; }
+header a { display: flex; color: var(--paper); }
+header a.btn { color: var(--ink); font-size: .875rem; padding: .35rem .7rem; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+header svg { width: 1.75rem; height: 1.75rem; fill: currentColor; }
+
+.hero { padding: .5rem 0 1.5rem; text-align: center; }
+/* The two caption lines also shrink on a short screen, so the first screen holds the full joke. */
+h1, .hero > .caption { font-size: clamp(2.6rem, min(8.2vw, 11vh), 6.25rem); }
+h1 span { display: inline-block; }
+h1 span.swap { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+.hero .window { margin: 1.25rem auto; }
+
+.btn {
+  display: inline-block; background: var(--yolk); color: var(--ink);
+  font-weight: 800; text-decoration: none; padding: .85rem 1.4rem;
+  border: 3px solid var(--ink); border-radius: .5rem; box-shadow: 5px 5px 0 var(--ink);
+  cursor: pointer; font-size: 1.0625rem; font-family: inherit;
+}
+.btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+
+/* The chat window between the top text and the bottom text. Each tab copies the look of its app. */
+.window {
+  max-width: 54rem; text-align: left; background: var(--paper); color: var(--ink);
+  border: 3px solid var(--ink); border-radius: .75rem; box-shadow: 8px 8px 0 var(--ink); overflow: hidden;
+}
+.tabs { display: flex; border-bottom: 3px solid var(--ink); }
+.tabs button {
+  position: relative; flex: 1; padding: .7rem .5rem; border: 0; border-right: 3px solid var(--ink); background: var(--line);
+  font: 800 1rem Figtree, sans-serif; color: var(--ink); cursor: pointer;
+}
+.tabs button:last-child { border-right: 0; }
+.tabs button[aria-selected="true"] { background: var(--paper); }
+.tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: -5px; }
+/* While the window cycles by itself, a bar fills under the open tab. When the bar is full, the script opens the next tab. */
+.window.auto .tabs button[aria-selected="true"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--blue);
+  transform-origin: left; animation: fill 9s linear both;
+}
+.window.auto:hover .tabs button::after, .window.auto:focus-within .tabs button::after { animation-play-state: paused; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+.app { display: flex; height: 37rem; font-size: .9375rem; line-height: 1.47; }
+.app[hidden] { display: none; }
+.app ul { list-style: none; padding: 0; }
+.side { flex: none; width: 13rem; padding: .75rem .5rem; overflow: hidden; }
+.side b { display: block; padding: .25rem .6rem .7rem; }
+.side h4 { font-size: .8125rem; font-weight: 400; padding: .8rem .6rem .25rem; }
+.side li { padding: .16rem .6rem; border-radius: .35rem; white-space: nowrap; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bar { flex: none; display: flex; align-items: center; gap: .6rem; padding: .7rem 1.1rem; font-weight: 800; }
+.bar small { font-weight: 400; font-size: .8125rem; }
+.feed { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: .5rem 1.1rem 1rem; }
+.msg { display: grid; grid-template-columns: 2.25rem 1fr; column-gap: .65rem; margin-top: .9rem; }
+.msg > i {
+  grid-row: span 9; width: 2.25rem; height: 2.25rem; border-radius: .4rem; background: var(--av);
+  color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center;
+}
+.msg > * { grid-column: 2; }
+.msg > i { grid-column: 1; }
+.who { font-weight: 800; }
+.who small { font-weight: 400; margin-left: .4rem; font-size: .75rem; }
+.msg p + p { margin-top: .5rem; }
+.msg img {
+  width: 100%; max-width: 15rem; height: auto; display: block; margin-top: .3rem; border-radius: .5rem;
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+/* Size and tilt only, no fade: if the animation does not run, the meme is still visible. */
+@keyframes pop { from { transform: scale(.7) rotate(-3deg); } }
+/* The thread arrives one message at a time, and the meme reply arrives last. This runs again each time a tab opens. */
+@media (prefers-reduced-motion: no-preference) {
+  .msg { animation: arrive .45s ease-out both; animation-delay: .4s; }
+  .msg:nth-child(2) { animation-delay: 1.5s; }
+  .msg:nth-child(3) { animation-delay: 2.5s; }
+  .msg:last-child, .msg:last-child img { animation-delay: 3.4s; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(1rem); } }
+.rx { display: flex; gap: .3rem; margin-top: .3rem; }
+.rx span { font-size: .75rem; padding: .05rem .45rem; border-radius: 1rem; border: 1px solid transparent; }
+.compose { flex: none; margin: 0 1.1rem 1rem; padding: .65rem .8rem; border-radius: .5rem; }
+
+/* Slack */
+#t-slack { font-family: Lato, "Helvetica Neue", Arial, sans-serif; color: #1D1C1D; background: #fff; }
+#t-slack .side { background: #3F0E40; color: #CFC3CF; }
+#t-slack .side b { color: #fff; font-size: 1.0625rem; }
+#t-slack .side .on { background: #1164A3; color: #fff; }
+#t-slack .side em { font-style: normal; color: #2BAC76; margin-right: .35rem; }
+#t-slack .bar { border-bottom: 1px solid #DDD; font-size: 1.0625rem; }
+#t-slack .bar small { margin-left: auto; color: #616061; border: 1px solid #DDD; border-radius: .3rem; padding: .1rem .5rem; }
+#t-slack .who small { color: #616061; }
+#t-slack .rx span { background: #F0F0F0; }
+#t-slack .rx span:first-child { background: #E8F5FA; border-color: #1D9BD1; }
+#t-slack .compose { border: 1px solid #BBB; color: #868686; display: flex; justify-content: space-between; align-items: center; }
+#t-slack .compose i { font-style: normal; background: #007A5A; color: #fff; border-radius: .3rem; padding: 0 .55rem; }
+
+/* X */
+#t-x { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0F1419; background: #fff; justify-content: center; }
+#t-x .main { max-width: 37.5rem; border: solid #EFF3F4; border-width: 0 1px; }
+#t-x .bar { font-size: 1.25rem; gap: 1.5rem; }
+#t-x .feed { justify-content: flex-start; padding: 0; }
+#t-x .msg { grid-template-columns: 2.5rem 1fr; margin: 0; padding: .75rem 1rem; border-bottom: 1px solid #EFF3F4; }
+#t-x .msg > i { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+#t-x .who small { font-size: .9375rem; color: #536471; margin-left: .25rem; }
+#t-x .who svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: #1D9BF0; }
+#t-x .post p { font-size: 1.0625rem; }
+#t-x .meta { color: #536471; margin-top: .6rem; }
+#t-x .meta b { color: #0F1419; }
+#t-x .to { color: #536471; }
+#t-x .to span { color: #1D9BF0; }
+#t-x .msg img { border-radius: 1rem; border: 1px solid #CFD9DE; }
+.acts { display: flex; justify-content: space-between; max-width: 24rem; color: #536471; font-size: .8125rem; margin-top: .6rem; }
+.acts span { display: flex; align-items: center; gap: .3rem; }
+.acts svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Discord */
+#t-discord { font-family: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #DBDEE1; background: #313338; }
+#t-discord .rail { flex: none; width: 4.5rem; background: #1E1F22; padding-top: .75rem; display: grid; gap: .5rem; align-content: start; justify-content: center; }
+#t-discord .rail i { width: 3rem; height: 3rem; border-radius: 50%; background: #313338; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #DBDEE1; }
+#t-discord .rail i.on { border-radius: 1rem; background: #5865F2; color: #fff; }
+#t-discord .side { background: #2B2D31; color: #949BA4; padding-top: 0; }
+#t-discord .side b { color: #F2F3F5; padding: .85rem .6rem; margin: 0 -.5rem; border-bottom: 1px solid #1F2023; padding-left: 1.1rem; }
+#t-discord .side h4 { font-size: .75rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+#t-discord .side li { padding: .3rem .6rem; font-weight: 500; }
+#t-discord .side .on { background: #404249; color: #fff; }
+#t-discord .bar { border-bottom: 1px solid #26282C; color: #F2F3F5; }
+#t-discord .bar small { color: #949BA4; border-left: 1px solid #4E5058; padding-left: .6rem; }
+#t-discord .msg { grid-template-columns: 2.5rem 1fr; column-gap: .9rem; }
+#t-discord .msg > i { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+#t-discord .who { color: var(--name, #F2F3F5); font-weight: 600; }
+#t-discord .who small { color: #949BA4; }
+#t-discord .rx span { background: #2B2D31; color: #B5BAC1; border-radius: .5rem; padding: .1rem .45rem; }
+#t-discord .rx span:first-child { background: #3B405A; border-color: #5865F2; color: #DEE0FC; }
+#t-discord .compose { background: #383A40; color: #6D6F78; }
+
+@media (max-width: 46rem) {
+  .side, #t-discord .rail { display: none; }
+  .app { height: 36rem; }
+}
+
+section { padding: 3.5rem 0; border-top: 3px solid var(--ink); }
+h2 { font-size: clamp(1.9rem, 4.5vw, 3rem); margin-bottom: 1.25rem; max-width: 22ch; }
+.note { color: var(--haze); max-width: 36rem; }
+.note + .note { margin-top: .75rem; }
+
+.prompt {
+  background: var(--ink); color: var(--paper); padding: 1.1rem 1.25rem; border-radius: .6rem;
+  font: 1rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 1rem;
+  max-width: 44rem; overflow-wrap: anywhere;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-bottom: 1.5rem; }
+.rules { list-style: none; padding: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.rules h3 { font-size: 1.1875rem; font-weight: 800; margin-bottom: .3rem; }
+.rules p { color: var(--haze); }
+
+footer { padding: 2rem 0 3rem; border-top: 3px solid var(--ink); color: var(--haze); font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ticker div { animation: none; }
+  .msg img, h1 span.swap { animation: none; }
+  .window.auto .tabs button::after { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="ticker">
+  <div>
+    <span>🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+    <span aria-hidden="true">🎄 Built during the holidays on a whimsy</span>
+  </div>
+</div>
+<main>
+  <header>
+    <b>replymeme</b>
+    <span><a class="btn" href="https://x.com/intent/post?text=%40charoori_ai%20launch%20the%20replymeme%20Mac%20app">Might launch a Mac app. Idk.</a>
+      <a href="https://github.com/Exorust/replymeme" aria-label="replymeme on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a></span>
+  </header>
+
+  <div class="hero">
+    <h1 class="caption" aria-label="Hate responding?">Hate <span id="hate">responding?</span></h1>
+
+    <div class="window auto">
+      <div class="tabs" role="tablist" aria-label="Example threads">
+        <button role="tab" aria-selected="true" aria-controls="t-slack" id="b-slack">Slack</button>
+        <button role="tab" aria-selected="false" aria-controls="t-x" id="b-x" tabindex="-1">X</button>
+        <button role="tab" aria-selected="false" aria-controls="t-discord" id="b-discord" tabindex="-1">Discord</button>
+      </div>
+
+      <div class="app" id="t-slack" role="tabpanel" aria-labelledby="b-slack">
+        <div class="side" aria-hidden="true">
+          <b>Northwind ▾</b>
+          <h4>▾ Channels</h4>
+          <ul><li># announcements</li><li># design-crit</li><li># general</li><li class="on"># q1-planning</li><li># random</li></ul>
+          <h4>▾ Direct messages</h4>
+          <ul><li><em>●</em>Priya Raman</li><li><em>●</em>Marcus Bell</li><li>○ Dana Okafor</li></ul>
+        </div>
+        <div class="main">
+          <div class="bar"># q1-planning <small>👥 14</small></div>
+          <div class="feed">
+            <div class="msg" style="--av:linear-gradient(135deg,#7B2D8B,#C2478F)"><i>PR</i><span class="who">Priya Raman <small>10:42 AM</small></span>
+              <p>Following up on Tuesday's planning sync.</p>
+              <p>I think we left with open questions on scope, owners and timing, so I want to make sure we are aligned before we align with leadership.</p>
+              <p>Can we find 30 minutes this week to sync on what we want to cover in next week's sync? I will send a pre-read for the pre-sync.</p>
+              <div class="rx" aria-hidden="true"><span>🙏 3</span><span>👀 2</span></div></div>
+            <div class="msg" style="--av:linear-gradient(135deg,#E8503A,#F2A03D)"><i>MB</i><span class="who">Marcus Bell <small>10:44 AM</small></span>
+              <p>+1, I can also set up a pre-sync so we come in aligned.</p>
+              <div class="rx" aria-hidden="true"><span>💯 1</span></div></div>
+            <div class="msg" style="--av:linear-gradient(135deg,#2740E8,#27B4E8)"><i>Y</i><span class="who">You <small>10:45 AM</small></span>
+              <img src="memes/slack.png" width="900" height="600" alt="Yo Dawg meme. Top: yo dawg I heard you like syncs. Bottom: so we booked a sync about the sync."></div>
+          </div>
+          <div class="compose" aria-hidden="true">Message #q1-planning <i>➤</i></div>
+        </div>
+      </div>
+
+      <div class="app" id="t-x" role="tabpanel" aria-labelledby="b-x" hidden>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <symbol id="i-reply" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+          <symbol id="i-repost" viewBox="0 0 24 24"><path d="M7 16V7h9M7 7l-3 3m3-3l3 3M17 8v9H8m9 0l3-3m-3 3l-3-3"/></symbol>
+          <symbol id="i-like" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A3.5 3.5 0 0 1 12 8a3.5 3.5 0 0 1 7 2.5C19 15.6 12 20 12 20z"/></symbol>
+          <symbol id="i-views" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+          <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M5 14v5h14v-5"/></symbol>
+          <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2l2.4 1.8 3-.2 1 2.8 2.6 1.5-.8 2.9.8 2.9-2.6 1.5-1 2.8-3-.2L12 22l-2.4-1.8-3 .2-1-2.8L3 16.1l.8-2.9L3 10.3l2.6-1.5 1-2.8 3 .2z"/><path d="M8.5 12.3l2.400 2.400 4.600-5" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+        </svg>
+        <div class="main">
+          <div class="bar"><span aria-hidden="true">←</span> Post</div>
+          <div class="feed">
+            <div class="msg post" style="--av:linear-gradient(135deg,#0F1419,#536471)"><i>SF</i><span class="who">ship fast <svg aria-label="verified"><use href="#i-check"/></svg><small>@shipfast_dev</small></span>
+              <p>I built a full to-do app in 40 minutes with AI and zero engineers.</p>
+              <p>Software engineering as a career is over. Here is what nobody is telling you. 🧵 1/14</p>
+              <span class="meta">9:14 AM · Dec 27, 2026 · <b>1.2M</b> Views</span>
+              <span class="acts" aria-hidden="true"><span><svg><use href="#i-reply"/></svg>312</span><span><svg><use href="#i-repost"/></svg>1.1K</span><span><svg><use href="#i-like"/></svg>9.4K</span><span><svg><use href="#i-views"/></svg>1.2M</span><span><svg><use href="#i-share"/></svg></span></span></div>
+            <div class="msg" style="--av:linear-gradient(135deg,#2740E8,#27B4E8)"><i>Y</i><span class="who">You <small>@you · now</small></span>
+              <span class="to">Replying to <span>@shipfast_dev</span></span>
+              <img src="memes/x.png" width="900" height="600" alt="Condescending Wonka meme. Top: oh, you shipped a todo app with AI. Bottom: tell me more about replacing engineers.">
+              <span class="acts" aria-hidden="true"><span><svg><use href="#i-reply"/></svg>48</span><span><svg><use href="#i-repost"/></svg>207</span><span><svg><use href="#i-like"/></svg>3.1K</span><span><svg><use href="#i-views"/></svg>88K</span><span><svg><use href="#i-share"/></svg></span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app" id="t-discord" role="tabpanel" aria-labelledby="b-discord" hidden>
+        <div class="rail" aria-hidden="true"><i class="on">IA</i><i>🎮</i><i>py</i><i>+</i></div>
+        <div class="side" aria-hidden="true">
+          <b>Indie API ▾</b>
+          <h4>▾ Info</h4>
+          <ul><li># welcome</li><li># changelog</li></ul>
+          <h4>▾ Support</h4>
+          <ul><li class="on"># api-help</li><li># sdk-python</li><li># showcase</li><li># off-topic</li></ul>
+        </div>
+        <div class="main">
+          <div class="bar"># api-help <small>Ask about the API. Search before you post.</small></div>
+          <div class="feed">
+            <div class="msg" style="--av:linear-gradient(135deg,#5865F2,#8EA1FF); --name:#F0B132"><i>K</i><span class="who">kestrel <small>Today at 4:12 PM</small></span>
+              <p>is the api down for anyone else? getting 502s on every call since the deploy</p>
+              <div class="rx" aria-hidden="true"><span>➕ 6</span><span>😬 2</span></div></div>
+            <div class="msg" style="--av:linear-gradient(135deg,#3BA55D,#8FD9A8); --name:#2ECC71"><i>T</i><span class="who">dev_tomas <small>Today at 4:13 PM</small></span>
+              <p>weird, works on my machine</p></div>
+            <div class="msg" style="--av:linear-gradient(135deg,#EB459E,#F7A1CF)"><i>Y</i><span class="who">You <small>Today at 4:13 PM</small></span>
+              <img src="memes/discord.png" width="900" height="600" alt="This Is Fine dog meme. Top: prod is down. Bottom: works on my machine.">
+              <div class="rx" aria-hidden="true"><span>😂 11</span><span>🔥 4</span></div></div>
+          </div>
+          <div class="compose" aria-hidden="true">＋ &nbsp;Message #api-help</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="caption" style="margin-bottom:1.25rem">Just use a meme instead</p>
+    <a class="btn" href="#install">Install replymeme</a>
+  </div>
+
+  <section>
+    <h2 class="caption">Reads the thread and then generates a meme</h2>
+    <p class="note">replymeme is a free skill for Claude Code. Give it an X link, or paste a Slack or Discord thread. The meme lands on your clipboard, and it writes no text reply.</p>
+  </section>
+
+  <section id="install">
+    <h2 class="caption">Just ask your AI to install this</h2>
+    <p class="prompt" id="cmd">Install the replymeme skill from https://github.com/Exorust/replymeme</p>
+    <div class="actions">
+      <button class="btn" id="copy">Copy the prompt</button>
+      <span>(If you're paranoid, <a href="https://github.com/Exorust/replymeme">look at our code</a> instead.)</span>
+    </div>
+    <p class="note">Paste the prompt into Claude Code. Then type <strong>/replymeme</strong> and a link or a pasted thread.</p>
+  </section>
+
+  <section>
+    <h2 class="caption">We've added guardrails</h2>
+    <ul class="rules">
+      <li><h3>Some threads need words</h3><p>It makes no meme about a layoff, an illness, an outage that hurt someone or an angry customer. It tells you so.</p></li>
+      <li><h3>It asks before it posts</h3><p>The meme goes to your clipboard. It posts for you only after you say yes to that exact image.</p></li>
+      <li><h3>It mocks the situation</h3><p>The joke is about the meeting, the bug or the hot take. It is not about who someone is.</p></li>
+    </ul>
+  </section>
+
+  <footer>Free and open source under the MIT licence. Made by <a href="https://x.com/charoori_ai">@charoori_ai</a>. Images are rendered by memegen.link.</footer>
+</main>
+<script>
+// Tabs for the three example threads: click, or Left and Right arrow keys.
+// The window also opens the next tab by itself each time the bar under the open tab is full.
+// It pauses while the pointer or keyboard focus is inside the window, and stops after the reader picks a tab.
+const win = document.querySelector('.window');
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function show(tab) {
+  tabs.forEach(o => {
+    const on = o === tab;
+    o.setAttribute('aria-selected', on);
+    o.tabIndex = on ? 0 : -1;
+    document.getElementById(o.getAttribute('aria-controls')).hidden = !on;
+  });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => { win.classList.remove('auto'); show(t); });
+  t.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    win.classList.remove('auto');
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    show(next); next.focus();
+  });
+  t.addEventListener('animationend', e => {
+    if (e.animationName === 'fill' && win.classList.contains('auto')) show(tabs[(i + 1) % tabs.length]);
+  });
+});
+
+// The headline changes its second word every 3 seconds. Reduced motion keeps the first word.
+const hate = document.getElementById('hate');
+const words = ['responding?', 'replying?', 'typing?', 'small talk?', 'threads?', 'follow-ups?'];
+let w = 0;
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+  hate.textContent = words[w = (w + 1) % words.length];
+  hate.classList.remove('swap'); void hate.offsetWidth; hate.classList.add('swap');
+}, 3000);
+
+// On a wide screen that is too short, make the chat window smaller so the hero fits in one screen.
+// ponytail: zoom stops at 0.6 so the text stays readable; below that the button goes under the fold.
+const hero = document.querySelector('.hero');
+function fit() {
+  win.style.zoom = 1;
+  if (innerWidth < 736) return;
+  const rest = hero.getBoundingClientRect().bottom + scrollY - win.offsetHeight;
+  win.style.zoom = Math.min(1, Math.max(.6, (innerHeight - rest) / win.offsetHeight));
+}
+fit(); addEventListener('resize', fit); document.fonts.ready.then(fit);
+
+const copy = document.getElementById('copy');
+copy.addEventListener('click', async () => {
+  const cmd = document.getElementById('cmd');
+  try {
+    await navigator.clipboard.writeText(cmd.textContent);
+    copy.textContent = 'Copied the prompt';
+  } catch {
+    // The browser refused clipboard access: select the text so the user can copy it.
+    getSelection().selectAllChildren(cmd);
+    copy.textContent = 'Selected. Press Ctrl+C or Cmd+C';
+  }
+});
+</script>
+</body>
+</html>

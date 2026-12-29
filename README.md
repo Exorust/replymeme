@@ -1,0 +1,35 @@
+# replymeme
+
+A Claude Code skill that reads a Slack, X (Twitter) or Discord thread and then generates a meme. It writes no text reply.
+
+![A Slack thread answered with one meme](launch/demo-slack.png)
+
+## Install
+
+Ask your AI:
+
+> Install the replymeme skill from https://github.com/Exorust/replymeme
+
+Or do it by hand (this is also what an AI agent must do):
+
+```bash
+git clone https://github.com/Exorust/replymeme ~/.replymeme
+mkdir -p ~/.claude/skills
+ln -s ~/.replymeme/skill ~/.claude/skills/replymeme
+```
+
+Then, in Claude Code: `/replymeme <link or pasted thread>`.
+
+## What is in this repository
+
+- `skill/SKILL.md`: the instructions Claude follows (read the thread, pick a template, write the caption, render, hand over the image).
+- `skill/scripts/meme.py`: renders the image through the free [memegen.link](https://memegen.link) API. It uses the Python 3 standard library only. Run `python3 skill/scripts/meme.py --test` to check it.
+- `site/`: the static landing page.
+
+## Guardrails
+
+- It makes no meme for threads about a layoff, an illness, a safety incident or an angry customer.
+- It posts for you only after you approve that exact image. By default the image goes to your clipboard.
+- Caption text is sent to memegen.link to render the image. Do not put secrets in a caption. Set `MEMEGEN_API` to use your own copy of that service.
+
+MIT licence. Built during the holidays on a whimsy.
