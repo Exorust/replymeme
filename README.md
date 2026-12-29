@@ -20,6 +20,8 @@ ln -s ~/.replymeme/skill ~/.claude/skills/replymeme
 
 Then, in Claude Code: `/replymeme <link or pasted thread>`.
 
+For options, add a count of 3 or 5: `/replymeme 3 <thread>` gives three wildly different memes and asks which one you want. Set `REPLYMEME_COUNT=3` (or 5) to make that your default.
+
 ## What is in this repository
 
 - `skill/SKILL.md`: the instructions Claude follows (read the thread, pick a template, write the caption, render, hand over the image).

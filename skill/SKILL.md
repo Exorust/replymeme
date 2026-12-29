@@ -16,6 +16,23 @@ python3 scripts/meme.py yodawg "yo dawg i heard you like syncs" "so we booked a 
 
 The second command saves a PNG, copies it to the macOS clipboard and prints the file path and the image URL.
 
+## How many memes
+
+The count is 1, 3 or 5. Use the first of these that is set:
+
+1. A number in the request: `/replymeme 3 <thread>`, "give me 5", "three options".
+2. The environment variable `REPLYMEME_COUNT` (the user's standing setting; they set it in their shell profile or in Claude Code's `env` settings).
+3. Otherwise 1.
+
+Round any other number to the nearest of 1, 3 and 5.
+
+With 3 or 5, the memes must be wildly different from each other, not one joke with three captions:
+
+- Each meme uses a different template, and no two come from the same row of the table.
+- Each meme takes a different angle on the thread: for example one about the message itself, one about the person's situation, one about what will happen next, one absurd, one dry.
+- Each meme carries a different reaction (doubt, tiredness, "told you so", celebration, fake calm).
+- Do not reuse a punchline or the same key phrase in two memes.
+
 ## Workflow
 
 1. **Get the thread.** Use the first source that works:
@@ -23,7 +40,7 @@ The second command saves a PNG, copies it to the macOS clipboard and prints the 
    - Slack link: the Slack connector, if it is connected in this session.
    - Discord, or anything else: ask the user to paste the messages or a screenshot.
    - Pasted text or a screenshot always works. Do not ask for a link if the text is already there.
-2. **Find the one thing to answer.** Read the whole thread, then name in one sentence the message and the feeling the reply has to carry (agreement, doubt, tiredness, "told you so", celebration). A meme answers one point. Do not try to answer three.
+2. **Find the one thing to answer.** Read the whole thread, then name in one sentence the message and the feeling the reply has to carry (agreement, doubt, tiredness, "told you so", celebration). A meme answers one point. Do not try to answer three. When the count is 3 or 5, write one such sentence for each meme before you pick templates, and check that the sentences differ.
 3. **Pick the template.** Start from the table below. If nothing fits, run `scripts/meme.py --list <word>`, or `--list` with no word for all templates. Choose by the reaction the reader should feel (doubt, tiredness, "told you so"), not by the topic of the thread: pick the row in the table by that reaction. `--list` searches template names and keywords only, so search for the name of a meme (`--list drake`), not for a feeling. The template must match the *shape* of the joke, not only the subject.
 4. **Write the caption.**
    - Use the thread's own words: the project name, the number, the phrase someone repeated.
@@ -31,8 +48,8 @@ The second command saves a PNG, copies it to the macOS clipboard and prints the 
    - Match the number of lines the template takes (`--list` shows it).
    - Do not explain the joke. Do not add hashtags or emoji.
 5. **Render and look at it.** Run `scripts/meme.py <template> "line 1" "line 2"`, then open the PNG with the Read tool. If the text is cut off, too small, or lands on the wrong panel, shorten it and render again.
-6. **Give the user the image.** Show the file path and say that the image is on the clipboard. Do not write a text reply for the thread. If the user asks for options, render up to two more with different templates.
-7. **Post only when the user says yes to that exact meme.** For X: `twitter reply <tweet_id> "" -i <png>`. For Slack and Discord the user pastes from the clipboard, unless a connector that can upload files is connected.
+6. **Give the user the image.** Show the file path and say that the image is on the clipboard. Do not write a text reply for the thread. With 3 or 5 memes, repeat steps 3 to 5 for each one, then show them as a numbered list with one line each (template and angle), and ask which number to use. The clipboard holds only the last render, so when the user picks one, run its `scripts/meme.py` command again to put that image on the clipboard. If the user asks for more options after a count of 1, render up to two more under the same rules.
+7. **Post only when the user says yes to that exact meme.** Never post more than one. For X: `twitter reply <tweet_id> "" -i <png>`. For Slack and Discord the user pastes from the clipboard, unless a connector that can upload files is connected.
 
 ## Templates by situation
 
