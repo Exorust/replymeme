@@ -355,20 +355,20 @@ footer { padding: 2rem 0 3rem; border-top: 3px solid var(--ink); color: var(--ha
 
   <section>
     <h2 class="caption" style="max-width:none">You're still scrolling? Okay then. Let's get into it.</h2>
-    <p class="note" id="used" data-after="Nobody uses it yet. Here are memes instead.">Trusted by teams at</p>
+    <p class="note" id="used" data-after="Nobody uses it yet. Here are memes instead.">Used by companies like</p>
     <div class="logos" id="logos">
       <div>
         <figure style="--d:0.00s"><span style="font:900 1.7rem Lato,sans-serif;color:#3F0E40">◆ Northwind</span><img src="memes/c1.png" alt="Drake meme. No: writing a thoughtful reply. Yes: sending one meme." loading="lazy"></figure>
-        <figure style="--d:0.15s"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">ACME</span><img src="memes/c2.png" alt="Success Kid meme. Replied to the whole thread, typed zero words." loading="lazy"></figure>
-        <figure style="--d:0.30s"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">synergy<b>.io</b></span><img src="memes/c3.png" alt="Roll Safe meme. Can't say the wrong thing if you only send memes." loading="lazy"></figure>
+        <figure style="--d:0.15s"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">◉ ACME</span><img src="memes/c2.png" alt="Success Kid meme. Replied to the whole thread, typed zero words." loading="lazy"></figure>
+        <figure style="--d:0.30s"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">∞ synergy<b>.io</b></span><img src="memes/c3.png" alt="Roll Safe meme. Can't say the wrong thing if you only send memes." loading="lazy"></figure>
         <figure style="--d:0.45s"><span style="font:800 1.9rem Figtree,sans-serif;color:#2740E8">▲ Pivotly</span><img src="memes/c4.png" alt="Futurama Fry meme. Not sure if reply or just a meme." loading="lazy"></figure>
-        <figure style="--d:0.60s"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">BigCorp™</span><img src="memes/c5.png" alt="Stonks meme. Replies with a meme, engagement goes up." loading="lazy"></figure>
+        <figure style="--d:0.60s"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">▣ BigCorp™</span><img src="memes/c5.png" alt="Stonks meme. Replies with a meme, engagement goes up." loading="lazy"></figure>
         <figure style="--d:0.75s"><span style="font:400 1.5rem ui-monospace,Menlo,monospace;color:#555">● stealth co</span><img src="memes/c6.png" alt="Change My Mind meme. Every reply should be a meme." loading="lazy"></figure>
         <figure style="--d:0.00s" aria-hidden="true"><span style="font:900 1.7rem Lato,sans-serif;color:#3F0E40">◆ Northwind</span><img src="memes/c1.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.15s" aria-hidden="true"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">ACME</span><img src="memes/c2.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.30s" aria-hidden="true"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">synergy<b>.io</b></span><img src="memes/c3.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.15s" aria-hidden="true"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">◉ ACME</span><img src="memes/c2.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.30s" aria-hidden="true"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">∞ synergy<b>.io</b></span><img src="memes/c3.png" alt="" loading="lazy"></figure>
         <figure style="--d:0.45s" aria-hidden="true"><span style="font:800 1.9rem Figtree,sans-serif;color:#2740E8">▲ Pivotly</span><img src="memes/c4.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.60s" aria-hidden="true"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">BigCorp™</span><img src="memes/c5.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.60s" aria-hidden="true"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">▣ BigCorp™</span><img src="memes/c5.png" alt="" loading="lazy"></figure>
         <figure style="--d:0.75s" aria-hidden="true"><span style="font:400 1.5rem ui-monospace,Menlo,monospace;color:#555">● stealth co</span><img src="memes/c6.png" alt="" loading="lazy"></figure>
       </div>
     </div>
@@ -448,12 +448,12 @@ function fit() {
 }
 fit(); addEventListener('resize', fit); document.fonts.ready.then(fit);
 
-// When the company row is on screen for 2.5 seconds, the cards turn over to memes and the line above them changes.
+// When the company row is on screen for 6 seconds, the cards turn over to memes and the line above them changes.
 const logos = document.getElementById('logos'), used = document.getElementById('used');
 new IntersectionObserver((es, o) => {
   if (!es[0].isIntersecting) return;
   o.disconnect();
-  setTimeout(() => { logos.classList.add('memes'); used.textContent = used.dataset.after; }, 2500);
+  setTimeout(() => { logos.classList.add('memes'); used.textContent = used.dataset.after; }, 6000);
 }, { threshold: .6 }).observe(logos);
 
 const copy = document.getElementById('copy');
