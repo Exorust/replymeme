@@ -26,7 +26,7 @@ For options, add a count of 3 or 5: `/replymeme 3 <thread>` gives three wildly d
 
 - `skill/SKILL.md`: the instructions Claude follows (read the thread, pick a template, write the caption, render, hand over the image).
 - `skill/scripts/meme.py`: renders the image through the free [memegen.link](https://memegen.link) API. It uses the Python 3 standard library only. Run `python3 skill/scripts/meme.py --test` to check it.
-- `site/`: the static landing page.
+- `site/` contains a six-round game. Open `site/index.html` and pick one of three meme replies to each fictional Slack, X or Discord message. The replies were rendered with ReplyMeme and bundled locally. The game never posts anything.
 
 ## Guardrails
 

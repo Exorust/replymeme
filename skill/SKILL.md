@@ -84,4 +84,4 @@ Stop and tell the user "this one needs words" when the thread is about a death, 
 
 ## Checks
 
-`python3 scripts/meme.py --test` checks the caption encoding. Images come from the free public API at api.memegen.link, so the caption text is sent to that service. Do not put private names or secrets in a caption.
+`python3 scripts/meme.py --test` checks the caption encoding and the credit bar. The script adds a thin bar under every image that says "generated with replymeme.lol"; do not put that text in a caption. Images come from the free public API at api.memegen.link, so the caption text is sent to that service. Do not put private names or secrets in a caption.
