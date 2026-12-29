@@ -207,7 +207,7 @@ h2 { font-size: clamp(1.9rem, 4.5vw, 3rem); margin-bottom: 1.25rem; max-width: 2
 }
 @media (max-width: 46rem) { .prompt { white-space: normal; overflow-wrap: anywhere; } }
 
-/* A row of made-up company names that scrolls. After a short time each card turns over and shows a meme. */
+/* A row of large company names that scrolls. It is a joke: no company uses this yet. Without scripts the row is hidden, so the claim never shows without its correction. After a short time each card turns over and shows a meme. */
 .logos { overflow: hidden; margin: 1rem -1.25rem 0; padding: .5rem 0 1rem; }
 .logos > div { display: flex; width: max-content; animation: roll 60s linear infinite; }
 .logos:hover > div { animation-play-state: paused; }
@@ -216,7 +216,7 @@ h2 { font-size: clamp(1.9rem, 4.5vw, 3rem); margin-bottom: 1.25rem; max-width: 2
   position: absolute; inset: 0; width: 100%; height: 100%; border: 3px solid var(--ink); border-radius: .75rem;
   box-shadow: 6px 6px 0 var(--ink); backface-visibility: hidden; transition: transform .7s cubic-bezier(.3, 1.3, .5, 1) var(--d);
 }
-.logos span { background: var(--paper); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.logos span { font: 800 2.1rem Figtree, sans-serif; letter-spacing: -.02em; color: var(--ink); background: var(--paper); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
 .logos span b { font-weight: 400; opacity: .55; }
 .logos img { background: var(--ink); object-fit: contain; transform: rotateY(180deg); }
 .logos.memes span { transform: rotateY(-180deg); }
@@ -356,20 +356,21 @@ footer { padding: 2rem 0 3rem; border-top: 3px solid var(--ink); color: var(--ha
   <section>
     <h2 class="caption" style="max-width:none">You're still scrolling? Okay then. Let's get into it.</h2>
     <p class="note" id="used" data-after="Nobody uses it yet. Here are memes instead.">Used by companies like</p>
+    <noscript><style>#used, .logos { display: none; }</style></noscript>
     <div class="logos" id="logos">
       <div>
-        <figure style="--d:0.00s"><span style="font:900 1.7rem Lato,sans-serif;color:#3F0E40">◆ Northwind</span><img src="memes/c1.png" alt="Drake meme. No: writing a thoughtful reply. Yes: sending one meme." loading="lazy"></figure>
-        <figure style="--d:0.15s"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">◉ ACME</span><img src="memes/c2.png" alt="Success Kid meme. Replied to the whole thread, typed zero words." loading="lazy"></figure>
-        <figure style="--d:0.30s"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">∞ synergy<b>.io</b></span><img src="memes/c3.png" alt="Roll Safe meme. Can't say the wrong thing if you only send memes." loading="lazy"></figure>
-        <figure style="--d:0.45s"><span style="font:800 1.9rem Figtree,sans-serif;color:#2740E8">▲ Pivotly</span><img src="memes/c4.png" alt="Futurama Fry meme. Not sure if reply or just a meme." loading="lazy"></figure>
-        <figure style="--d:0.60s"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">▣ BigCorp™</span><img src="memes/c5.png" alt="Stonks meme. Replies with a meme, engagement goes up." loading="lazy"></figure>
-        <figure style="--d:0.75s"><span style="font:400 1.5rem ui-monospace,Menlo,monospace;color:#555">● stealth co</span><img src="memes/c6.png" alt="Change My Mind meme. Every reply should be a meme." loading="lazy"></figure>
-        <figure style="--d:0.00s" aria-hidden="true"><span style="font:900 1.7rem Lato,sans-serif;color:#3F0E40">◆ Northwind</span><img src="memes/c1.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.15s" aria-hidden="true"><span style="font:400 2.6rem Anton,sans-serif;letter-spacing:.12em;color:#C2261B">◉ ACME</span><img src="memes/c2.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.30s" aria-hidden="true"><span style="font:600 1.9rem Figtree,sans-serif;color:#0B7A5A">∞ synergy<b>.io</b></span><img src="memes/c3.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.45s" aria-hidden="true"><span style="font:800 1.9rem Figtree,sans-serif;color:#2740E8">▲ Pivotly</span><img src="memes/c4.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.60s" aria-hidden="true"><span style="font:700 2rem Georgia,serif;color:#0A0A0A">▣ BigCorp™</span><img src="memes/c5.png" alt="" loading="lazy"></figure>
-        <figure style="--d:0.75s" aria-hidden="true"><span style="font:400 1.5rem ui-monospace,Menlo,monospace;color:#555">● stealth co</span><img src="memes/c6.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.00s"><span>OpenAI</span><img src="memes/c1.png" alt="Drake meme. No: writing a thoughtful reply. Yes: sending one meme." loading="lazy"></figure>
+        <figure style="--d:0.15s"><span>Google</span><img src="memes/c2.png" alt="Success Kid meme. Replied to the whole thread, typed zero words." loading="lazy"></figure>
+        <figure style="--d:0.30s"><span>Microsoft</span><img src="memes/c3.png" alt="Roll Safe meme. Can't say the wrong thing if you only send memes." loading="lazy"></figure>
+        <figure style="--d:0.45s"><span>Stripe</span><img src="memes/c4.png" alt="Futurama Fry meme. Not sure if reply or just a meme." loading="lazy"></figure>
+        <figure style="--d:0.60s"><span>Netflix</span><img src="memes/c5.png" alt="Stonks meme. Replies with a meme, engagement goes up." loading="lazy"></figure>
+        <figure style="--d:0.75s"><span>Meta</span><img src="memes/c6.png" alt="Change My Mind meme. Every reply should be a meme." loading="lazy"></figure>
+        <figure style="--d:0.00s" aria-hidden="true"><span>OpenAI</span><img src="memes/c1.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.15s" aria-hidden="true"><span>Google</span><img src="memes/c2.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.30s" aria-hidden="true"><span>Microsoft</span><img src="memes/c3.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.45s" aria-hidden="true"><span>Stripe</span><img src="memes/c4.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.60s" aria-hidden="true"><span>Netflix</span><img src="memes/c5.png" alt="" loading="lazy"></figure>
+        <figure style="--d:0.75s" aria-hidden="true"><span>Meta</span><img src="memes/c6.png" alt="" loading="lazy"></figure>
       </div>
     </div>
   </section>
